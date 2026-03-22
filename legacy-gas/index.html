@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>CHSH Lunch-Data Pro</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --chsh-blue: #004a99;
+      --chsh-gold: #ffcc00;
+    }
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+    .navbar {
+      background-color: var(--chsh-blue);
+    }
+    .navbar-brand, .nav-link {
+      color: white !important;
+    }
+    .card {
+      border: none;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    .btn-primary {
+      background-color: var(--chsh-blue);
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #003366;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#"><i class="bi bi-box-seam-fill me-2"></i>CHSH Lunch-Data Pro</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-calendar-event me-1"></i> 今日菜單</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-star-fill me-1"></i> 評價許願</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-exclamation-triangle-fill me-1"></i> 異常通報</a></li>
+          <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-gear-fill me-1"></i> 管理後台</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-pills mb-4 justify-content-center" id="pills-tab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab">今日菜單</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-vote-tab" data-bs-toggle="pill" data-bs-target="#pills-vote" type="button" role="tab">評價許願</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-report-tab" data-bs-toggle="pill" data-bs-target="#pills-report" type="button" role="tab">異常通報</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-admin-tab" data-bs-toggle="pill" data-bs-target="#pills-admin" type="button" role="tab">管理後台</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="pills-tabContent">
+      <!-- 今日菜單 Tab -->
+      <div class="tab-pane fade show active" id="pills-home" role="tabpanel">
+        <div class="card">
+          <div class="card-body text-center">
+            <h4 class="card-title fw-bold">115/3/23 星期一</h4>
+            <div class="row mt-4">
+              <div class="col-md-6 border-end">
+                <h5 class="text-primary"><i class="bi bi-sun-fill me-2"></i>午餐 (豐成)</h5>
+                <ul class="list-unstyled mt-3 h5">
+                  <li>洋蔥肉片</li>
+                  <li>可樂餅</li>
+                  <li>鐵板豆腐</li>
+                  <li>黑胡椒豆芽</li>
+                  <li>炒青菜</li>
+                  <li>紅豆湯</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h5 class="text-success"><i class="bi bi-moon-stars-fill me-2"></i>晚餐 (誠美/健健美)</h5>
+                <ul class="list-unstyled mt-3 h5">
+                  <li>咖哩雞</li>
+                  <li>熱狗</li>
+                  <li>白菜滷</li>
+                  <li>炒青菜</li>
+                  <li>鄉下濃湯</li>
+                </ul>
+              </div>
+            </div>
+            <div class="mt-4">
+              <span class="badge bg-info text-dark">熱量: 820 kcal</span>
+              <span class="badge bg-secondary">蛋白質: 28g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 評價許願 Tab -->
+      <div class="tab-pane fade" id="pills-vote" role="tabpanel">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">今日午餐滿意度</h5>
+            <form id="voteForm">
+              <div class="mb-3">
+                <label class="form-label">選擇班級</label>
+                <input type="text" class="form-control" placeholder="如：110">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">主菜評分 (1-5星)</label>
+                <input type="range" class="form-range" min="1" max="5" step="1">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">意見回饋</label>
+                <textarea class="form-control" rows="3"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">提交評價</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 異常通報 Tab -->
+      <div class="tab-pane fade" id="pills-report" role="tabpanel">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>食安異常事件通報</h5>
+            <form id="reportForm">
+              <div class="mb-3">
+                <label class="form-label">異常類型</label>
+                <select class="form-select">
+                  <option>異物 (頭髮/蟲/塑膠...)</option>
+                  <option>口味異常 (酸味/焦味...)</option>
+                  <option>食材未熟</option>
+                  <option>其他</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">詳細描述</label>
+                <textarea class="form-control" rows="3"></textarea>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">照片上傳</label>
+                <input type="file" class="form-control">
+              </div>
+              <button type="submit" class="btn btn-danger w-100">立即通報</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- 管理後台 Tab -->
+      <div class="tab-pane fade" id="pills-admin" role="tabpanel">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title"><i class="bi bi-file-earmark-text-fill me-2"></i>菜單大量貼上與解析</h5>
+            <p class="text-muted small">請從菜單 PDF 中複製文字並貼於下方，系統將自動解析為資料庫格式。</p>
+            <div class="mb-3">
+              <select class="form-select mb-2" id="mealType">
+                <option value="Lunch">午餐</option>
+                <option value="Dinner">晚餐</option>
+              </select>
+              <textarea id="bulkPasteText" class="form-control" rows="10" placeholder="貼上文字..."></textarea>
+            </div>
+            <button class="btn btn-success w-100" onclick="submitPaste()">開始解析並儲存</button>
+            <div id="pasteResult" class="mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Handle Vote Form Submission
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '提交中...';
+      
+      const data = {
+        class: e.target.querySelector('input[type="text"]').value,
+        rating: e.target.querySelector('input[type="range"]').value,
+        comment: e.target.querySelector('textarea').value
+      };
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = originalText;
+          if (res.success) {
+            alert('感謝您的回饋！');
+            e.target.reset();
+          } else {
+            alert('提交失敗: ' + res.error);
+          }
+        })
+        .submitFeedback(data);
+    });
+
+    // Handle Report Form Submission
+    document.getElementById('reportForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const originalText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '處理中...';
+      
+      const data = {
+        type: e.target.querySelector('select').value,
+        description: e.target.querySelector('textarea').value
+      };
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = originalText;
+          if (res.success) {
+            alert('通報已送出，管理員將儘速處理！');
+            e.target.reset();
+          } else {
+            alert('通報失敗: ' + res.error);
+          }
+        })
+        .reportIssue(data);
+    });
+
+    // Load Latest Menu on Startup
+    window.addEventListener('load', function() {
+      google.script.run
+        .withSuccessHandler(function(menu) {
+          if (menu) {
+            document.getElementById('pills-home').innerHTML = `
+              <div class="card">
+                <div class="card-body text-center">
+                  <h4 class="card-title fw-bold">${menu.date}</h4>
+                  <div class="row mt-4">
+                    <div class="col-12">
+                      <h5 class="text-primary"><i class="bi bi-egg-fried me-2"></i>最新更新 (${menu.type})</h5>
+                      <ul class="list-unstyled mt-3 h5">
+                        ${menu.fullDetails.map(d => `<li>${d}</li>`).join('')}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        })
+        .getLatestMenu();
+    });
+
+    function submitPaste() {
+      const text = document.getElementById('bulkPasteText').value;
+      const type = document.getElementById('mealType').value;
+      const resultDiv = document.getElementById('pasteResult');
+      
+      if (!text) {
+        alert('請先貼上內容！');
+        return;
+      }
+      
+      resultDiv.innerHTML = '<div class="alert alert-info">解析中...</div>';
+      
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res.success) {
+            resultDiv.innerHTML = '<div class="alert alert-success">成功解析 ' + res.count + ' 天的資料！</div>';
+            document.getElementById('bulkPasteText').value = '';
+          } else {
+            resultDiv.innerHTML = '<div class="alert alert-danger">錯誤: ' + res.error + '</div>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          resultDiv.innerHTML = '<div class="alert alert-danger">系統錯誤: ' + err + '</div>';
+        })
+        .processBulkPaste(text, type);
+    }
+  </script>
+</body>
+</html>

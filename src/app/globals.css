@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root {
+  --chsh-blue: #004a99;
+  --chsh-gold: #ffcc00;
+}
+
+body {
+  background-color: rgb(248 250 252); /* slate-50 */
+  color: rgb(15 23 42); /* slate-900 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.chsh-gradient {
+  background: linear-gradient(135deg, var(--chsh-blue) 0%, #003366 100%);
+}
