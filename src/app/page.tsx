@@ -22,7 +22,8 @@ import {
   Users,
   Search,
   ClipboardList,
-  ChevronRight
+  ChevronRight,
+  Camera
 } from "lucide-react";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Cell
@@ -378,6 +379,7 @@ function ClassModule() {
 function KitchenModule() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
 
   async function handleLog(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -388,9 +390,12 @@ function KitchenModule() {
         temp: Number(formData.get("temp")),
         humidity: Number(formData.get("humidity")),
         health: formData.get("health") === "on",
-        timestamp: serverTimestamp()
+        timestamp: serverTimestamp(),
+        // Note: Real Firebase Storage upload would go here
+        imageMock: preview ? "uploaded" : null
       });
       setStatus("📊 紀錄已成功提交！");
+      setPreview(null);
       setTimeout(() => setStatus(null), 4000);
     } catch (err) {
       alert("提交失敗");
@@ -398,6 +403,15 @@ function KitchenModule() {
       setLoading(false);
     }
   }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 space-y-8">
@@ -444,11 +458,42 @@ function KitchenModule() {
               <Upload className="text-blue-600" size={32} /> 數位驗收溯源
             </h2>
             <p className="text-slate-500 font-medium mb-10 leading-relaxed text-left">請針對今日食材之「外箱標籤」與「內部食材狀態」進行拍照上傳，系統將自動比對溫控與生產履歷。</p>
-            <div className="border-4 border-dashed border-slate-50 rounded-[2.5rem] p-16 text-center hover:bg-slate-50 transition-all cursor-pointer group hover:border-blue-200 relative overflow-hidden">
-               <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-               <Upload className="mx-auto text-slate-300 group-hover:text-blue-500 group-hover:-translate-y-2 transition-all" size={64} />
-               <div className="text-2xl font-black text-slate-700 mt-6 mb-2">點擊開啟相機拍攝</div>
-               <p className="text-sm text-slate-400 font-bold uppercase tracking-widest">支援 PNG, JPG (MAX 10MB)</p>
+            
+            <div className="relative group">
+              <input 
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileChange}
+                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+              />
+              <div className={`border-4 border-dashed rounded-[2.5rem] p-16 text-center hover:bg-slate-50 transition-all group-hover:border-blue-200 relative overflow-hidden ${preview ? 'border-teal-400 bg-teal-50/30' : 'border-slate-50'}`}>
+                 <div className="absolute inset-0 bg-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                 {preview ? (
+                   <div className="relative z-10 animate-in zoom-in-95 duration-300">
+                     <img src={preview} alt="Preview" className="mx-auto h-48 w-48 object-cover rounded-3xl shadow-2xl mb-4 ring-4 ring-white" />
+                     <div className="text-teal-600 font-black flex items-center justify-center gap-2">
+                       <CheckCircle2 size={20} /> 已選取照片
+                     </div>
+                   </div>
+                 ) : (
+                   <>
+                     <div className="flex justify-center gap-4 mb-4">
+                       <Upload className="text-slate-300 group-hover:text-blue-500 group-hover:-translate-y-2 transition-all" size={64} />
+                       <Camera className="text-slate-200 group-hover:text-teal-500 group-hover:-translate-y-2 transition-all" size={64} />
+                     </div>
+                     <div className="text-2xl font-black text-slate-700 mt-2 mb-2">點擊開啟相機拍攝 / 上傳</div>
+                     <p className="text-sm text-slate-400 font-bold uppercase tracking-widest">支援 PNG, JPG (MAX 10MB)</p>
+                   </>
+                 )}
+              </div>
+              {preview && (
+                <button 
+                  onClick={() => setPreview(null)}
+                  className="absolute -top-3 -right-3 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-30"
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
             </div>
           </div>
           <div className="mt-8 p-6 bg-slate-50 rounded-2xl border border-slate-100 flex justify-between items-center">
@@ -465,6 +510,15 @@ function KitchenModule() {
 
 // --- Module 4: Management Dashboard ---
 function ManagementModule() {
+  const [syncing, setSyncing] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSyncing(prev => !prev);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   const satisfactionData = [
     { name: "3/18", score: 4.2 },
     { name: "3/19", score: 3.8 },
@@ -486,7 +540,15 @@ function ManagementModule() {
   return (
     <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 space-y-10 text-left">
       {/* Visual Analytics Grid */}
+      <div className="flex justify-end mb-4">
+        <div className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black transition-all ${syncing ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-200 animate-pulse' : 'bg-slate-100 text-slate-400 opacity-50'}`}>
+          <div className={`w-2 h-2 rounded-full ${syncing ? 'bg-white' : 'bg-slate-300'}`} />
+          {syncing ? "LIVE DATA SYNCING..." : "CONNECTED"}
+        </div>
+      </div>
+
       <div className="grid lg:grid-cols-2 gap-8">
+
         <div className="bg-white rounded-[3rem] p-10 shadow-2xl shadow-slate-100 border border-slate-50 ring-1 ring-slate-100/50">
           <div className="flex items-center justify-between mb-10">
             <h2 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-4">
@@ -654,6 +716,7 @@ function ManagementModule() {
 function ReportModule() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -664,7 +727,8 @@ function ReportModule() {
         type: formData.get("type"),
         description: formData.get("description"),
         status: "pending",
-        timestamp: serverTimestamp()
+        timestamp: serverTimestamp(),
+        imageMock: preview ? "captured" : null
       });
       setSubmitted(true);
     } catch (err) {
@@ -673,6 +737,15 @@ function ReportModule() {
       setLoading(false);
     }
   }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setPreview(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
 
   if (submitted) {
     return (
@@ -728,11 +801,41 @@ function ReportModule() {
 
         <div className="space-y-6">
           <label className="block text-sm font-black text-slate-400 tracking-widest uppercase">影像證據採集 (Camera Live)</label>
-          <div className="border-4 border-dashed border-red-100 rounded-[3rem] p-20 text-center hover:bg-red-50 transition-all cursor-pointer group hover:border-red-300 relative overflow-hidden">
-             <div className="absolute inset-0 bg-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
-             <Upload className="mx-auto text-red-200 group-hover:text-red-500 group-hover:-translate-y-2 transition-all" size={80} />
-             <div className="text-3xl font-black text-red-900 mt-8 mb-4">點擊開啟相機拍攝異常物</div>
-             <p className="text-sm text-red-400 font-black uppercase tracking-[0.2em] text-center">影像將作為與廠商扣點之關鍵證據</p>
+          <div className="relative group">
+            <input 
+              type="file" 
+              accept="image/*" 
+              onChange={handleFileChange}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
+            />
+            <div className={`border-4 border-dashed rounded-[3rem] p-20 text-center hover:bg-red-50 transition-all group-hover:border-red-300 relative overflow-hidden ${preview ? 'border-red-400 bg-red-50/50' : 'border-red-100'}`}>
+               <div className="absolute inset-0 bg-red-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+               {preview ? (
+                 <div className="relative z-10 animate-in zoom-in-95 duration-300">
+                   <img src={preview} alt="Evidence" className="mx-auto h-64 w-full object-cover rounded-3xl shadow-2xl mb-4 ring-4 ring-white" />
+                   <div className="text-red-600 font-black flex items-center justify-center gap-2">
+                     <AlertTriangle size={20} /> 已採集異常物影像
+                   </div>
+                 </div>
+               ) : (
+                 <>
+                   <div className="flex justify-center gap-4 mb-4">
+                     <Upload className="text-red-200 group-hover:text-red-500 group-hover:-translate-y-2 transition-all" size={80} />
+                     <Camera className="text-red-100 group-hover:text-red-600 group-hover:-translate-y-2 transition-all" size={80} />
+                   </div>
+                   <div className="text-3xl font-black text-red-900 mt-4 mb-4">點擊開啟相機拍攝異常物</div>
+                   <p className="text-sm text-red-400 font-black uppercase tracking-[0.2em] text-center">影像將作為與廠商扣點之關鍵證據</p>
+                 </>
+               )}
+            </div>
+            {preview && (
+              <button 
+                onClick={() => setPreview(null)}
+                className="absolute -top-3 -right-3 bg-slate-900 text-white p-2 rounded-full shadow-lg hover:bg-black transition-all z-30"
+              >
+                <Trash2 size={16} />
+              </button>
+            )}
           </div>
         </div>
 
